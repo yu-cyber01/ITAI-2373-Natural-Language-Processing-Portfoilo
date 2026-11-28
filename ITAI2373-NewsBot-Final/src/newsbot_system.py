@@ -3,6 +3,9 @@ from src.analysis.entity_mapper import extract_relationships
 import joblib
 
 import logging
+from src.language_models.summarizer import IntelligentSummarizer
+from src.language_models.embeddings import SemanticSearchEngine
+from src.language_models.generator import ContentEnhancer
 import pandas as pd
 
 from config.settings import NewsBot2Config
@@ -33,9 +36,14 @@ class NewsBot2System:
         ) 
 
         self.dataset = None
+        self.summarizer = IntelligentSummarizer()
+        self.search_engine = None
+        self.content_enhancer = None
         self.topic_engine = None
 
         self.modules = {
+            "summary": self.summarize_article,
+            "enhancement": self.enhance_article,
             "relationships": extract_relationships,
             "topics": self.analyze_topics,
             "classification": self.classify_article,
@@ -184,3 +192,37 @@ class NewsBot2System:
     def analyze_sentiment_trends(self, dated_articles):
         """Track sentiment changes over time."""
         return track_sentiment_over_time(dated_articles)
+
+
+    def initialize_language_models(self):
+        """Initialize semantic search when needed."""
+        if self.search_engine is None:
+            if self.dataset is None:
+                self.load_dataset()
+
+            engine = SemanticSearchEngine()
+            engine.index_articles(self.dataset)
+
+            self.search_engine = engine
+            self.content_enhancer = ContentEnhancer(
+                self.search_engine,
+                self.summarizer
+            )
+
+    def summarize_article(self, text, max_sentences=3):
+        """Generate an article summary."""
+        return self.summarizer.summarize(text, max_sentences)
+
+    def search_articles(self, query, top_k=5, expand=False):
+        """Search articles with optional query expansion."""
+        self.initialize_language_models()
+
+        if expand:
+            query = self.search_engine.expand_query(query)
+
+        return self.search_engine.search(query, top_k)
+
+    def enhance_article(self, text, top_k=3):
+        """Generate a summary and related article recommendations."""
+        self.initialize_language_models()
+        return self.content_enhancer.enhance_article(text, top_k)
