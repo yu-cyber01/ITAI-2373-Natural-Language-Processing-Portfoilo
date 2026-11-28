@@ -29,7 +29,7 @@ class NewsBot2Config:
 
         # Topic modeling settings
         self.n_topics = 5
-        self.topic_method = "lda"
+        self.topic_method = "nmf"
         self.random_state = 42
 
         # Classification settings
