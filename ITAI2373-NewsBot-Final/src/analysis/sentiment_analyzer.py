@@ -30,3 +30,31 @@ def analyze_sentiment(text):
         scores['sentiment_label'] = 'neutral'
 
     return scores
+
+def track_sentiment_over_time(articles_with_dates,
+                              frequency="M"):
+    """Track average sentiment by category over time."""
+
+    data = articles_with_dates.copy()
+
+    data["Date"] = pd.to_datetime(
+        data["Date"], errors="coerce"
+    )
+
+    data = data.dropna(subset=["Date", "Text"])
+
+    if "compound" not in data.columns:
+        data["compound"] = data["Text"].apply(
+            lambda text: analyze_sentiment(text)["compound"]
+        )
+
+    data["Period"] = data["Date"].dt.to_period(frequency)
+
+    timeline = data.pivot_table(
+        index="Period",
+        columns="Category",
+        values="compound",
+        aggfunc="mean"
+    )
+
+    return timeline
