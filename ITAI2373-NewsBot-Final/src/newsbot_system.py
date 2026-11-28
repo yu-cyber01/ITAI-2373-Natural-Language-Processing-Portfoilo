@@ -1,3 +1,9 @@
+
+from src.multilingual.language_detector import LanguageDetector
+from src.multilingual.translator import ArticleTranslator
+from src.multilingual.cross_lingual_analyzer import CrossLingualAnalyzer
+from src.multilingual.cultural_context import CulturalContextAnalyzer
+
 from src.analysis.sentiment_analyzer import track_sentiment_over_time
 from src.analysis.entity_mapper import extract_relationships
 import joblib
@@ -36,12 +42,22 @@ class NewsBot2System:
         ) 
 
         self.dataset = None
+
+        self.language_detector = LanguageDetector()
+        self.translator = ArticleTranslator()
+        self.cross_lingual_analyzer = CrossLingualAnalyzer(
+            self, self.translator
+        )
+        self.cultural_analyzer = CulturalContextAnalyzer()
+
         self.summarizer = IntelligentSummarizer()
         self.search_engine = None
         self.content_enhancer = None
         self.topic_engine = None
 
         self.modules = {
+            "language": self.detect_language,
+            "translation": self.translate_article,
             "summary": self.summarize_article,
             "enhancement": self.enhance_article,
             "relationships": extract_relationships,
@@ -226,3 +242,28 @@ class NewsBot2System:
         """Generate a summary and related article recommendations."""
         self.initialize_language_models()
         return self.content_enhancer.enhance_article(text, top_k)
+
+
+    def detect_language(self, text):
+        """Automatically detect article language."""
+        return self.language_detector.detect_language(text)
+
+    def translate_article(self, text, target_language="en"):
+        """Translate an article into the target language."""
+        return self.translator.translate_text(text, target_language)
+
+    def compare_articles(self, articles):
+        """Compare news articles across languages."""
+        return self.cross_lingual_analyzer.analyze_cross_lingual(
+            articles
+        )
+
+    def analyze_cultural_context(self, text, region="Unknown"):
+        """Extract cultural and regional references."""
+        translation = self.translate_article(text)
+
+        return self.cultural_analyzer.extract_cultural_context(
+            text=translation["translated_text"],
+            source_language=translation["source_language"],
+            region=region
+        )
