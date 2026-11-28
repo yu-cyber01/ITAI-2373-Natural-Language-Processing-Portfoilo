@@ -1,3 +1,6 @@
+from src.analysis.sentiment_analyzer import track_sentiment_over_time
+from src.analysis.entity_mapper import extract_relationships
+import joblib
 
 import logging
 import pandas as pd
@@ -5,7 +8,7 @@ import pandas as pd
 from config.settings import NewsBot2Config
 
 from src.data_processing.text_preprocessor import preprocess_text
-from src.analysis.classifier import NewsClassifier
+from src.analysis.classifier import AdvancedNewsClassifier
 from src.analysis.sentiment_analyzer import analyze_sentiment
 from src.analysis.ner_extractor import extract_entities
 from src.analysis.linguistic_analyzer import (
@@ -23,14 +26,18 @@ class NewsBot2System:
         self.config = config or NewsBot2Config()
         self.logger = logging.getLogger(__name__)
 
-        self.classifier = NewsClassifier(
+        self.classifier = AdvancedNewsClassifier(
             self.config.classifier_path,
-            self.config.vectorizer_path
-        )
+            self.config.vectorizer_path,
+            confidence_threshold=self.config.confidence_threshold
+        ) 
 
         self.dataset = None
+        self.topic_engine = None
 
         self.modules = {
+            "relationships": extract_relationships,
+            "topics": self.analyze_topics,
             "classification": self.classify_article,
             "sentiment": analyze_sentiment,
             "entities": extract_entities,
@@ -103,3 +110,77 @@ class NewsBot2System:
                 }
 
         return results
+
+    def load_topic_engine(self, method=None):
+        """Load a previously trained topic model."""
+
+        method = (method or self.config.topic_method).lower()
+
+        if method not in ["lda", "nmf"]:
+            raise ValueError("Method must be lda or nmf.")
+
+        model_path = (
+            self.config.models_dir /
+            f"{method}_topic_model.joblib"
+        )
+
+        self.topic_engine = joblib.load(model_path)
+
+        return self.topic_engine
+
+    def analyze_topics(self, text):
+        """Discover topics in an individual article."""
+
+        if self.topic_engine is None:
+            self.load_topic_engine()
+
+        results = self.topic_engine.get_article_topics(text)
+
+        topic_names = {
+            "lda": {
+                0: "Politics",
+                1: "Business",
+                2: "Sports",
+                3: "Entertainment",
+                4: "Technology"
+            },
+            "nmf": {
+                0: "Sports",
+                1: "Politics",
+                2: "Technology",
+                3: "Entertainment",
+                4: "Business"
+            }
+        }
+
+        names = topic_names[self.topic_engine.method]
+
+        for result in results:
+            result["topic_name"] = names[result["topic_id"]]
+
+        return results
+
+    def analyze_topic_trends(self, dated_articles):
+        """Analyze topic coverage and detect trends."""
+
+        if self.topic_engine is None:
+            self.load_topic_engine()
+
+        trends = self.topic_engine.track_topic_trends(
+            dated_articles
+        )
+
+        insights = self.topic_engine.identify_topic_trends(
+            trends
+        )
+
+        return {
+            "method": self.topic_engine.method,
+            "trends": trends,
+            "insights": insights
+        }
+
+
+    def analyze_sentiment_trends(self, dated_articles):
+        """Track sentiment changes over time."""
+        return track_sentiment_over_time(dated_articles)
