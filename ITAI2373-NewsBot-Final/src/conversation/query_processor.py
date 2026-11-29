@@ -368,7 +368,7 @@ class ContextualConversationalInterface(ConversationalInterface):
 
         # Detect references to previous articles
         is_follow_up = bool(re.search(
-            r"\b(them|those|these|previous|same|it)\b",
+            r"\b(them|their|those|these|previous|same|it)\b",
             query
         ))
 
