@@ -1,0 +1,11 @@
+Metric,Value
+Uncached processing (seconds),0.5658107859999291
+Cached processing (seconds),0.0005815140002596308
+Cache speedup (times),972.9959824652705
+Batch size,10.0
+Successful articles,10.0
+Batch processing (seconds),5.991182631999891
+Average time per article (seconds),0.5991182631999891
+Memory before (MB),4113.796875
+Memory after (MB),4113.796875
+Memory change (MB),0.0
