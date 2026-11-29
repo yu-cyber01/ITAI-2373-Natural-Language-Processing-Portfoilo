@@ -13,3 +13,4 @@ langdetect==1.0.9
 transformers==5.22.1
 sentencepiece==0.2.2
 torch==2.14.1
+psutil==5.9.5
