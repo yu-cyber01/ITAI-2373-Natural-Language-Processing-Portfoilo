@@ -12,4 +12,4 @@ sentence-transformers==5.7.0
 langdetect==1.0.9
 transformers==5.22.1
 sentencepiece==0.2.2
-torch==2.14.1+cu130
+torch==2.14.1
