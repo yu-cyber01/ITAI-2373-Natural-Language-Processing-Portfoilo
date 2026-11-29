@@ -1,4 +1,9 @@
 
+from src.conversation.query_processor import ContextualConversationalInterface
+from src.conversation.response_generator import ResponseGenerator
+from src.utils.export import ResultExporter
+
+
 from src.multilingual.language_detector import LanguageDetector
 from src.multilingual.translator import ArticleTranslator
 from src.multilingual.cross_lingual_analyzer import CrossLingualAnalyzer
@@ -42,6 +47,11 @@ class NewsBot2System:
         ) 
 
         self.dataset = None
+
+        self.conversation = ContextualConversationalInterface(self)
+        self.response_generator = ResponseGenerator(self)
+        self.exporter = ResultExporter(self.config.results_dir)
+
 
         self.language_detector = LanguageDetector()
         self.translator = ArticleTranslator()
@@ -267,3 +277,27 @@ class NewsBot2System:
             source_language=translation["source_language"],
             region=region
         )
+
+
+    def chat(self, user_query):
+        """Process a natural language query and generate a response."""
+        result = self.conversation.process_query(user_query)
+        return self.response_generator.generate_response(result)
+
+    def reset_conversation(self):
+        """Clear the current conversation."""
+        self.conversation.reset_conversation()
+
+    def export_conversation(self):
+        """Export the most recent successful query results."""
+        result = self.conversation.last_result
+
+        if result is None:
+            raise ValueError("No conversation results to export.")
+
+        response = self.response_generator.generate_response(result)
+
+        return {
+            "csv": self.exporter.export_articles(result["articles"]),
+            "report": self.exporter.export_response(response)
+        }
