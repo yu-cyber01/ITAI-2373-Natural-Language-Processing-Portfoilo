@@ -1,0 +1,13 @@
+Query,Expected Intent,Predicted Intent,Correct
+Find technology articles,search,search,True
+Show me business news,search,search,True
+Summarize the latest sports articles,summarize,summarize,True
+Give me an overview of politics,summarize,summarize,True
+Analyze technology news,analyze,analyze,True
+What is the sentiment of business news?,analyze,analyze,True
+Compare Apple and Microsoft,compare,compare,True
+Technology versus business,compare,compare,True
+Explain the relationship between companies,explain,explain,True
+What are the connections between these organizations?,explain,explain,True
+"Hello, how are you?",unknown,unknown,True
+What is the weather today?,unknown,unknown,True
