@@ -101,5 +101,5 @@ Through the NewsBot projects, I gained a better understanding of how different N
 
 - Course overview and module outline: Houston City College, ITAI 2373 Natural Language Processing syllabus, Fall 2026.
 - Dataset, library, and project-specific references are provided in the individual project documentation.
-- AI assistance: ChatGPT was used to help draft and organize this course README.
+- AI assistance: ChatGPT was used to help draft and organize this course.
 
